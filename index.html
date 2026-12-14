@@ -70,7 +70,7 @@ dialog .hd{display:flex;align-items:center;gap:8px;justify-content:space-between
 <script>
 {
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P=['Vini','Duda','Diogenes','Hugo','Nathaly'],PC={Vini:'#5fb0ff',Duda:'#facb5f',Diogenes:'#58c994',Hugo:'#f0924c',Nathaly:'#f28dc4'},FM=['Reel','Carrossel','Post estático','Stories'];
+const P=['Vini','Duda','Diogenes','Hugo','Nathany'],PC={Vini:'#5fb0ff',Duda:'#facb5f',Diogenes:'#58c994',Hugo:'#f0924c',Nathany:'#f28dc4'},FM=['Reel','Carrossel','Post estático','Stories'];
 const E=[['ideia','Ideia','#b3bac6'],['elementos','Elementos necessários','#b3bac6'],['recraft','Imagens no Recraft','#f0924c'],['claude','Montagem no Claude','#b39dff'],['validacao','Validação','#facb5f'],['agenda','Agendamento','#5fb0ff'],['resultado','Resultados','#5fb0ff'],['impulso','Impulsionamento','#5fb0ff'],['fim','Concluído','#58c994']];
 const IS={nova:'Não avaliada',avaliando:'Em avaliação',aprovada:'Aprovada',feita:'Feita',guardada:'Guardada',descartada:'Descartada'};
 const TI={conteudo:['Conteúdo','#facb5f'],feature:['Feature','#5fb0ff'],bug:['Bug','#ff8b7e']},tipo=c=>TI[c.tipo]?c.tipo:'conteudo',ehC=c=>tipo(c)==='conteudo';let tp='conteudo',ft='conteudo';

@@ -161,7 +161,7 @@ dialog::backdrop{background:#05070ab8}
 <script>
 {
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P=['Vini','Duda','Diogenes','Hugo','Nathaly'],PC={Vini:'#5fb0ff',Duda:'#facb5f',Diogenes:'#58c994',Hugo:'#f0924c',Nathaly:'#f28dc4'};
+const P=['Vini','Duda','Diogenes','Hugo','Nathany'],PC={Vini:'#5fb0ff',Duda:'#facb5f',Diogenes:'#58c994',Hugo:'#f0924c',Nathany:'#f28dc4'};
 const FC={Painel:'#b3bac6',Recraft:'#f0924c',Claude:'#b39dff',Equipe:'#facb5f','Meta Business':'#5fb0ff'};
 const E=[['ideia','Ideia','Painel'],['elementos','Elementos necessários','Painel'],['recraft','Imagens e animações','Recraft'],['claude','Montagem do conteúdo','Claude'],['validacao','Validação','Equipe'],['agenda','Agendamento','Meta Business'],['resultado','Resultados','Meta Business'],['impulso','Impulsionamento','Meta Business'],['fim','Concluído','']].map(([k,n,f])=>({k,n,f,c:FC[f]||'#58c994'}));
 const ei=k=>Math.max(0,E.findIndex(e=>e.k===k)),et=c=>E[ei(c.etapa)];
