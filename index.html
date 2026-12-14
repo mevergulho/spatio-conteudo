@@ -54,7 +54,8 @@ dialog .hd{display:flex;align-items:center;gap:8px;justify-content:space-between
  <div id="nota" class="note" hidden></div>
  <form id="f"><div class="row" id="tp"></div><textarea id="t" placeholder="Qual é a ideia?" aria-label="Ideia" enterkeyhint="enter"></textarea>
  <div class="row sc" id="fm"></div>
- <input id="ln" type="url" inputmode="url" placeholder="Link de referência (opcional)" aria-label="Link de referência" style="margin-bottom:12px">
+ <input id="ln" type="url" inputmode="url" placeholder="Link de referência (opcional)" aria-label="Link" style="margin-bottom:12px">
+ <div id="anx" hidden style="margin:-4px 0 14px"><div class="ax" id="pend"></div><label class="axadd">Anexar print ou arquivo<input type="file" multiple accept="image/*,application/pdf,.txt,.log,.json,.csv" id="pin"></label></div>
  <button class="pri big">Guardar ideia</button></form>
 </section>
 <div id="v"></div>
@@ -132,7 +133,8 @@ else if('sair'in x)SP.sair()});
 function fecha(){document.activeElement?.blur();$('#d').close()}
 $('#d').addEventListener('close',()=>{ab=mv=null;document.body.append(TE);if(!eu)setTimeout(ajustes);render()});
 document.addEventListener('change',e=>{const t=e.target,x=t.dataset,c=D.get(ab);if(!c)return;if(x.k){const v=t.value.trim();if(x.k==='titulo'&&!v){t.value=c.titulo;return}D.set(ab,c);const o=x.k==='resp'?{resp:v,resps:{[c.etapa]:v}}:{[x.k]:v};const id=ab;setTimeout(()=>patch(id,o))}else if(x.e!=null)patch(ab,{elementos:c.elementos.map((y,j)=>j==x.e?{...y,ok:t.checked}:y)})});
-const chips=()=>{$('#tp').innerHTML=Object.entries(TI).map(([k,v])=>`<button type="button" class="chip" data-tp="${k}" aria-pressed="${tp===k}">${v[0]}</button>`).join('');$('#fm').hidden=$('#ln').hidden=tp!=='conteudo';$('#t').placeholder=tp==='bug'?'O que deu errado? Onde e como acontece?':tp==='feature'?'Qual funcionalidade o app deveria ter?':'Qual é a ideia?';$('#f .pri').textContent=tp==='bug'?'Guardar bug':tp==='feature'?'Guardar feature':'Guardar ideia';$('#fm').innerHTML=FM.map(f=>`<button type="button" class="chip" data-fm="${f}" aria-pressed="${fmt===f}">${f}</button>`).join('')};
+let pend=[],purl=[];const pendR=()=>{purl.forEach(u=>URL.revokeObjectURL(u));purl=[];$('#pend').innerHTML=pend.map((f,i)=>{const im=/^image\//.test(f.type);const u=im?URL.createObjectURL(f):'';if(u)purl.push(u);return`<figure><button type="button" tabindex="-1">${im?`<img alt="" src="${u}">`:esc(f.name)}</button><button type="button" class="rm" data-prm="${i}" aria-label="Tirar anexo">✕</button></figure>`}).join('')};
+const chips=()=>{$('#tp').innerHTML=Object.entries(TI).map(([k,v])=>`<button type="button" class="chip" data-tp="${k}" aria-pressed="${tp===k}">${v[0]}</button>`).join('');$('#fm').hidden=tp!=='conteudo';$('#anx').hidden=tp==='conteudo';$('#ln').placeholder=tp==='conteudo'?'Link de referência (opcional)':'Link (opcional)';pendR();$('#t').placeholder=tp==='bug'?'O que deu errado? Onde e como acontece?':tp==='feature'?'Qual funcionalidade o app deveria ter?':'Qual é a ideia?';$('#f .pri').textContent=tp==='bug'?'Guardar bug':tp==='feature'?'Guardar feature':'Guardar ideia';$('#fm').innerHTML=FM.map(f=>`<button type="button" class="chip" data-fm="${f}" aria-pressed="${fmt===f}">${f}</button>`).join('')};
 /* guarda a ideia na hora; se o banco ainda não abriu, ela espera no aparelho */
 const FK='sp-local',id0=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const AB=()=>ab;
@@ -148,10 +150,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-axver],[da
 if(x.axver)axVer(x.axver);else if('vwx'in x)$('#vw').close();else if(x.axrm){if(!b.dataset.c){b.dataset.c=1;b.textContent='Apagar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='✕'}},4000);return}const c=D.get(AB());patch(c.id,{anexos:c.anexos.filter(a=>a.id!==x.axrm)});SP.anexos.del(x.axrm).catch(()=>{})}},true);
 $('#f').onsubmit=e=>{e.preventDefault();const tx=$('#t').value.trim();let ln=$('#ln').value.trim();if(!tx){$('#t').focus();return}if(ln&&!/^https?:/.test(ln))ln='https://'+ln;
 const[p,...r]=tx.split('\n');let titulo=p,desc=r.join('\n').trim();if(p.length>90){titulo=p.slice(0,80).replace(/\s\S*$/,'')+'…';desc=tx}
-const id=id0(),C=tp==='conteudo',c={titulo,tipo:tp,passo:{feature:'ideia',bug:'reportado'}[tp]||'',descricao:desc,ref:C?ln:'',formato:C?fmt:'',etapa:'ideia',ideiaStatus:'nova',resp:eu,resps:eu?{ideia:eu}:{},criado:new Date().toISOString(),desde:hoje()};
+const id=id0(),C=tp==='conteudo',c={titulo,tipo:tp,passo:{feature:'ideia',bug:'reportado'}[tp]||'',descricao:desc,ref:ln,formato:C?fmt:'',etapa:'ideia',ideiaStatus:'nova',resp:eu,resps:eu?{ideia:eu}:{},criado:new Date().toISOString(),desde:hoje()};
 D.set(id,{...c,id});if(col)col.doc(id).set(c);else try{const o=JSON.parse(localStorage[FK]||'{}');o[id]=c;localStorage[FK]=JSON.stringify(o)}catch{toast('Não deu para guardar. Copie o texto antes de sair.');return}
-const ms=tp==='bug'?'Bug anotado':tp==='feature'?'Feature anotada':'Ideia guardada';$('#f').reset();fmt='';tp='conteudo';chips();ls('spRas','');$('#t').blur();render();toast(ms)};
-$('#f').noValidate=true;$('#t').oninput=e=>ls('spRas',e.target.value);$('#t').value=ls('spRas');
+const pf=C?[]:pend.splice(0);pendR();if(pf.length)setTimeout(()=>axEnvia(id,pf),300);const ms=tp==='bug'?'Bug anotado':tp==='feature'?'Feature anotada':'Ideia guardada';$('#f').reset();fmt='';tp='conteudo';chips();ls('spRas','');$('#t').blur();render();toast(ms)};
+$('#f').noValidate=true;
+$('#pin').onchange=e=>{pend.push(...e.target.files);e.target.value='';e.target.blur();pendR()};
+$('#pend').onclick=e=>{const b=e.target.closest('[data-prm]');if(b){pend.splice(+b.dataset.prm,1);pendR()}};$('#t').oninput=e=>ls('spRas',e.target.value);$('#t').value=ls('spRas');
 const q=new URLSearchParams(location.search),par=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join('\n');
 if(par){const l=par.match(/https?:\/\/\S+/);if(l)$('#ln').value=l[0];const s=par.replace(/https?:\/\/\S+/g,'').trim();if(s)$('#t').value=s;history.replaceState(null,'','index.html?app#anotar')}
 chips();addEventListener('hashchange',()=>{scrollTo(0,0);render()});render();if(!eu)ajustes();
